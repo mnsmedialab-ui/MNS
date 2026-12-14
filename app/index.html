@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumora Studio</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+ <div class="brand"><i></i>Lumora</div>
+ <div class="menu"><button id="bImport" class="pri">Import</button>
+  <div class="drop" id="mImport"><button data-imp="files">Photos and RAW files…</button><button data-imp="folder">A whole folder…</button></div></div>
+ <div class="menu"><button id="bProject">Project</button>
+  <div class="drop" id="mProject"><button data-pr="new">New project</button><button data-pr="open">Open project…</button><button data-pr="save">Save project as…</button></div></div>
+ <span id="ai" class="chip">Starting AI…</span>
+ <span id="status" class="stat-line"></span>
+ <span class="sp"></span>
+ <button id="bUndo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+ <button id="bRedo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+ <button id="bSync" disabled>Sync edits</button>
+ <button id="bQueue" class="chip q" hidden></button>
+ <button id="bExport" class="pri" disabled>Export</button>
+</header>
+<main>
+ <nav id="strip" aria-label="Photos"></nav>
+ <section id="view">
+  <div id="tools">
+   <button id="bCmp" disabled>Before / after</button>
+   <button id="bZoom" disabled>Zoom 1:1</button>
+   <button id="b100" disabled title="Render this photo at full resolution to check fine detail">Check at 100%</button>
+   <button id="bFaces" disabled>Show people</button>
+   <button id="bClip" disabled title="Red: pure white, blue: pure black">Clipping</button>
+   <button id="bReset" disabled>Reset photo</button>
+   <span class="nm" id="nm"></span>
+  </div>
+  <div id="stage">
+   <div id="wrap"><canvas id="cv" width="10" height="10"></canvas><canvas id="co" width="10" height="10"></canvas><canvas id="clip" width="10" height="10"></canvas><div id="boxes"></div><div id="div"></div><span class="lbl" id="lb1" style="left:8px">Before</span><span class="lbl" id="lb2" style="right:8px">After</span><div id="brush"></div></div>
+   <div id="toolhint"></div>
+  </div>
+  <div id="empty">
+   <div class="c">
+    <h1>Retouch a whole shoot in minutes</h1>
+    <p>Import JPEG, TIFF or RAW files (Canon CR3, Sony ARW, Nikon NEF and more). Your originals are never changed, and nothing leaves this PC.</p>
+    <div class="btns center"><button class="pri big" data-imp="files">Import photos</button><button class="big" data-imp="folder">Import a folder</button></div>
+    <div class="feat">
+     <div><b>Every face, separately</b>Detects each person, even in group shots, and fits retouching to each one</div>
+     <div><b>Body and clothing</b>Waist, arms, legs, posture and garment colour</div>
+     <div><b>Background</b>Depth blur, replace, remove, ground shadows</div>
+     <div><b>Smart culling</b>Blur, closed eyes, best shot of every burst</div>
+     <div><b>Tethered studio</b>New shots appear and get your look automatically</div>
+     <div><b>Pro export</b>JPEG, TIFF, PNG, watermarks, naming, metadata</div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <aside>
+  <div id="tabs" role="tablist"></div>
+  <div id="panel"></div>
+ </aside>
+</main>
+
+<dialog id="dExport">
+ <h2>Export</h2>
+ <div class="grid2">
+  <label class="f"><span>Preset</span><select id="exPreset"></select></label>
+  <label class="f"><span>Photos</span><select id="exScope"><option value="cur">This photo</option><option value="sel">Selected photos</option><option value="picks">Picked photos</option><option value="nonrej">All except rejects</option><option value="view">Photos now shown</option><option value="all">All photos</option></select></label>
+  <label class="f"><span>Format</span><select id="exFmt"><option value="jpg">JPEG</option><option value="tif">TIFF (8-bit, uncompressed)</option><option value="png">PNG (keeps transparency)</option></select></label>
+  <label class="f"><span>Size</span><select id="exSize"><option value="0">Original size</option><option value="6000">6000 px long edge</option><option value="4000">4000 px long edge</option><option value="2048">2048 px long edge</option><option value="1080">1080 px long edge</option><option value="custom">Custom width × height</option></select></label>
+  <label class="f" id="exCustom" hidden><span>Fit inside (px)</span><span class="pair"><input type="number" id="exW" min="100" max="20000" value="3000" aria-label="Width"> × <input type="number" id="exH" min="100" max="20000" value="2000" aria-label="Height"></span></label>
+  <label class="f"><span>Output sharpening</span><select id="exSharp"><option value="none">None</option><option value="screen">Screen and web</option><option value="matte">Print, matte paper</option><option value="glossy">Print, glossy paper</option></select></label>
+ </div>
+ <div class="row"><label for="exQ">JPEG quality</label><output id="exQo">92</output><input id="exQ" type="range" min="50" max="100" value="92"></div>
+ <label class="chk"><input type="checkbox" id="exMeta" checked> Keep camera details (date, camera, ISO) in JPEGs</label>
+ <label class="chk"><input type="checkbox" id="exWm"> Add a watermark</label>
+ <div id="wmBox" hidden class="grid2">
+  <label class="f"><span>Text</span><input type="text" id="wmText" value="© MNS Media" maxlength="60"></label>
+  <label class="f"><span>Position</span><select id="wmPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option><option value="c">Centre</option></select></label>
+  <label class="f"><span>Size (% of width)</span><input type="number" id="wmSize" min="2" max="60" value="18"></label>
+  <label class="f"><span>Opacity (%)</span><input type="number" id="wmOp" min="5" max="100" value="60"></label>
+  <label class="f"><span>Colour</span><input type="color" id="wmCol" value="#ffffff"></label>
+  <div class="f"><span>Logo instead of text</span><div class="btns"><button id="wmLogoB">Choose logo…</button><button id="wmLogoX" hidden>Remove</button></div></div>
+ </div>
+ <label class="f"><span>File names: use {name} {n} {date} {time} {camera} {rating} {project}</span><input type="text" id="exName" value="{name}-edit"></label>
+ <div class="note" id="exNamePrev"></div>
+ <div class="f"><span>Save to</span><div class="btns"><button id="exFolder">Choose folder…</button><span class="path" id="exFolderP">No folder chosen</span></div></div>
+ <label class="f"><span>Subfolder (optional)</span><input type="text" id="exSub" placeholder="for example Client delivery"></label>
+ <div class="note" id="exMsg">Exports run in the background, so you can keep editing.</div>
+ <div class="btns"><button id="exSavePreset">Save as preset</button><span class="sp"></span><button id="exCancel">Close</button><button id="exGo" class="pri">Start export</button></div>
+</dialog>
+
+<dialog id="dSync">
+ <h2>Sync edits</h2>
+ <div class="note">Copy this photo's settings to other photos. Face, body and background edits adapt to each photo's own people.</div>
+ <div class="f"><span>What to copy</span>
+  <label class="chk"><input type="checkbox" id="syTone" checked> Light and tone</label>
+  <label class="chk"><input type="checkbox" id="syCol" checked> Colour, look and effects</label>
+  <label class="chk"><input type="checkbox" id="syDet" checked> Sharpening and noise reduction</label>
+  <label class="chk"><input type="checkbox" id="syPor" checked> Portrait retouch</label>
+  <label class="chk"><input type="checkbox" id="syBody"> Body shaping</label>
+  <label class="chk"><input type="checkbox" id="syBg"> Background</label>
+ </div>
+ <label class="f"><span>Copy to</span><select id="syTo"><option value="sel">Selected photos (Ctrl or Shift click)</option><option value="picks">Picked photos</option><option value="view">Photos now shown</option><option value="all">All photos</option></select></label>
+ <div id="syPrev" class="prevgrid"></div>
+ <div class="btns"><button id="syCancel">Cancel</button><span class="sp"></span><button id="syPreview">Preview first</button><button id="syGo" class="pri">Apply</button></div>
+</dialog>
+
+<dialog id="d100" class="big">
+ <div class="btns"><h2 style="margin:0">100% check</h2><span class="note" id="m100"></span><span class="sp"></span><button id="c100">Close</button></div>
+ <div id="s100"><canvas id="cv100"></canvas></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/pako_inflate.min.js"></script>
+<script src="vendor/UTIF.js"></script>
+<script src="vendor/piexif.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
